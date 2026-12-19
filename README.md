@@ -9,9 +9,11 @@ hosts keep their cookie names, flags, TTLs, secrets, persistence and HTTP glue.
 
 ## Status
 
-Not yet published to PyPI. The PyPI project, Trusted Publisher and
-`pypi-quoin-auth` environment are operator setup steps; until a release is
-published, install from a locally built wheel.
+Published to PyPI: `quoin-auth` 0.1.0
+(<https://pypi.org/project/quoin-auth/0.1.0/>). Install it with
+`pip install quoin-auth` (or `uv add quoin-auth`). Releases are cut from the
+`quoin-auth-v<version>` tag and published by Trusted Publishing from the
+protected `pypi-quoin-auth` environment.
 
 ## Links
 

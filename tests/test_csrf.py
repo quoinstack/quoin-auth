@@ -200,6 +200,15 @@ def test_validate_never_raises_on_hostile_now() -> None:
     assert codec.validate(None, token, now=1030) is False  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize("now", [float("inf"), float("-inf"), float("nan"), 10**400])
+def test_validate_never_raises_on_non_finite_or_overflowing_now(now: object) -> None:
+    codec = CsrfCodec(SECRET)
+    token = codec.mint("b", ttl_seconds=60, now=1000)
+    # int(inf) is OverflowError, int(nan) is ValueError, int(10**400) is fine
+    # but far past the expiry: every case is a plain False, never an exception.
+    assert codec.validate("b", token, now=now) is False  # type: ignore[arg-type]
+
+
 # ------------------------------------------------------------------ mint
 
 

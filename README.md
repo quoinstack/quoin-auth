@@ -9,10 +9,14 @@ hosts keep their cookie names, flags, TTLs, secrets, persistence and HTTP glue.
 
 ## Status
 
-Not yet published. The GitHub repository, PyPI project, Trusted Publisher and
-`pypi-quoin-auth` environment are operator setup steps; this checkout does not
-claim any of them exist. Until a release is published, install from a locally
-built wheel.
+Not yet published to PyPI. The PyPI project, Trusted Publisher and
+`pypi-quoin-auth` environment are operator setup steps; until a release is
+published, install from a locally built wheel.
+
+## Links
+
+- Source, issues and releases: <https://github.com/quoinstack/quoin-auth>
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 ## Quick start
 

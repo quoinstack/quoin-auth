@@ -167,7 +167,7 @@ class CsrfCodec:
             return False
         try:
             current = int(time.time()) if now is None else int(now)
-        except TypeError, ValueError:
+        except TypeError, ValueError, OverflowError:
             return False
         return expiry >= current
 

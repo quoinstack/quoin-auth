@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.14", "3.15"]
+    steps:
+      # Pins are copied from the sibling Dispatch workflows (checkout v7,
+      # setup-uv v10.4.2); actions are resolved to commit SHAs, never tags.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - name: Lockfile is current
+        run: uv lock --check
+      - name: Install (locked)
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format check
+        run: uv run ruff format --check .
+      - name: Type check (strict)
+        run: uv run mypy
+      - name: Test (branch coverage floor 95%)
+        run: uv run pytest -q
+      - name: Build distributions
+        run: uv build --no-sources
+      - name: Inspect distributions
+        run: |
+          python - <<'PY'
+          import glob
+          import re
+          import sys
+          import tarfile
+          import zipfile
+
+          wheels = glob.glob("dist/*.whl")
+          sdists = glob.glob("dist/*.tar.gz")
+          assert wheels, "no wheel in dist/"
+          assert sdists, "no sdist in dist/"
+          names = [n for w in wheels for n in zipfile.ZipFile(w).namelist()]
+          names += [m.name for s in sdists for m in tarfile.open(s)]
+          assert any(n.endswith("quoin_auth/py.typed") for n in names), "py.typed missing"
+          forbidden = re.compile(
+              r"(^|/)(tests?|__pycache__|[.]pytest_cache|[.]mypy_cache|[.]ruff_cache)/"
+              r"|(^|/)[.]env|(^|/)uv[.]lock$|(^|/)[.]coverage"
+          )
+          bad = [n for n in names if forbidden.search(n)]
+          print(f"inspected {len(wheels)} wheel(s), {len(sdists)} sdist(s): {len(names)} entries")
+          sys.exit(f"forbidden distribution entries: {bad}" if bad else 0)
+          PY

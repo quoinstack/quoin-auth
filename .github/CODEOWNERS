@@ -1,0 +1,6 @@
+# Visibility: a single owner is still named.
+* @JakePeralta7
+
+# High-blast paths: workflows and the lockfile need owner review.
+/.github/workflows/ @JakePeralta7
+/uv.lock @JakePeralta7
